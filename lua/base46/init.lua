@@ -3,9 +3,17 @@ local g = vim.g
 local opts = require("nvconfig").base46
 local cache_path = vim.g.base46_cache
 
+local function tbval_index(tb, val)
+  for i, v in ipairs(tb) do
+    if v == val then
+      return i
+    end
+  end
+end
+
 local integrations = {
-  "blink",
   "blankline",
+  "blink",
   "cmp",
   "defaults",
   "devicons",
@@ -23,8 +31,18 @@ local integrations = {
   "whichkey",
 }
 
+local integrations_dir = opts.integrations_dir or nil
+
 for _, value in ipairs(opts.integrations) do
   table.insert(integrations, value)
+end
+
+for _, value in ipairs(opts.excluded or {}) do
+  local val_i = tbval_index(integrations, value)
+
+  if val_i then
+    table.remove(integrations, val_i)
+  end
 end
 
 M.get_theme_tb = function(type)
@@ -51,7 +69,7 @@ local mixcolors = require("base46.colors").mix
 -- turns color var names in hl_override/hl_add to actual colors
 -- hl_add = { abc = { bg = "one_bg" }} -> bg = colors.one_bg
 M.turn_str_to_color = function(tb)
-  local colors = M.get_theme_tb "base_30"
+  local colors = vim.tbl_extend("force", M.get_theme_tb "base_30", M.get_theme_tb "base_16")
   local copy = vim.deepcopy(tb)
 
   for _, hlgroups in pairs(copy) do
@@ -106,7 +124,19 @@ M.extend_default_hl = function(highlights, integration_name)
 end
 
 M.get_integration = function(name)
-  local highlights = require("base46.integrations." .. name)
+  local highlights
+
+  if not integrations_dir then
+    highlights = require("base46.integrations." .. name)
+  else
+    local ok
+    ok, highlights = pcall(require, "base46.integrations." .. name)
+
+    if not ok then
+      highlights = require(integrations_dir .. "." .. name)
+    end
+  end
+
   return M.extend_default_hl(highlights, name)
 end
 
@@ -163,6 +193,10 @@ end
 
 M.load_all_highlights = function()
   require("plenary.reload").reload_module "base46"
+  package.loaded["themes." .. opts.theme] = nil
+  if integrations_dir then
+    require("plenary.reload").reload_module(integrations_dir)
+  end
   M.compile()
 
   for _, name in ipairs(integrations) do
@@ -209,7 +243,7 @@ M.toggle_transparency = function()
   M.load_all_highlights()
 
   package.loaded.chadrc = nil
-  local old = require("chadrc").transparency
+  local old = require("chadrc").base46.transparency
   local new = "transparency = " .. tostring(opts.transparency)
   require("nvchad.utils").replace_word("transparency = " .. tostring(old), new)
 end

@@ -38,10 +38,13 @@ and then read `:h nvui.base46`
 - leap.nvim
 - Edgy.nvim
 - Grug-far.nvim
+- Flash.nvim
+- Blink.nvim
+- Blink.pairs
 
 ## Configuration
 
-- Base46 is configured by [nvconfig](https://github.com/NvChad/ui/blob/v2.5/lua/nvconfig.lua) in your path.
+- Base46 is configured by [nvconfig](https://github.com/NvChad/ui/blob/v3.0/lua/nvconfig.lua) in your path.
 - Read the [themeing docs](https://nvchad.com/docs/config/theming)
 
 ## Highlight command
@@ -88,8 +91,8 @@ M.base_30 = {
   darker_black = "", -- 6% darker than black
   black2 = "", -- 6% lighter than black
   one_bg = "", -- 10% lighter than black
-  one_bg2 = "", -- 6% lighter than one_bg2
-  one_bg3 = "", -- 6% lighter than one_bg3
+  one_bg2 = "", -- 6% lighter than one_bg
+  one_bg3 = "", -- 6% lighter than one_bg2
   grey = "", -- 40% lighter than black (the % here depends so choose the perfect grey!)
   grey_fg = "", -- 10% lighter than grey
   grey_fg2 = "", -- 5% lighter than grey
